@@ -1,0 +1,1 @@
+Use OBS to record demo: start backend, open /index_demo.html, perform actions: create project, task, asset, render job, get report. Explain files.

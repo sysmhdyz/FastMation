@@ -1,0 +1,1 @@
+-- SQLite schema (see project README for usage)

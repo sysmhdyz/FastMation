@@ -1,0 +1,30 @@
+
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>FastMation Interactive Demo</title>
+<style>body{font-family:Arial;margin:20px}.card{border:1px solid #ddd;padding:12px;margin-bottom:12px;border-radius:6px}.btn{background:#1976d2;color:white;padding:6px 10px;border:none;border-radius:4px;cursor:pointer}</style>
+</head>
+<body>
+<h2>FastMation Interactive Demo</h2>
+<div class="card"><h3>Health</h3><button class="btn" onclick="checkHealth()">Check API</button><span id="health"></span></div>
+<div class="card"><h3>Projects</h3><div id="projects"></div><button class="btn" onclick="createProject()">Create demo project</button></div>
+<div class="card"><h3>Tasks (project 1)</h3><div id="tasks"></div><button class="btn" onclick="createTask()">Create demo task</button></div>
+<div class="card"><h3>Assets</h3><div id="assets"></div><button class="btn" onclick="createAsset()">Create demo asset</button></div>
+<div class="card"><h3>Render Jobs</h3><div id="jobs"></div><button class="btn" onclick="createJob()">Queue demo render job</button></div>
+<div class="card"><h3>Report</h3><pre id="report"></pre><button class="btn" onclick="getReport()">Generate report</button></div>
+<script>
+const API = '/api';
+async function checkHealth(){const r=await fetch('/health');const j=await r.json();document.getElementById('health').innerText=JSON.stringify(j)}
+async function loadProjects(){const r=await fetch(API + '/projects');const arr=await r.json();const c=document.getElementById('projects');c.innerHTML='';arr.forEach(p=>{let d=document.createElement('div');d.innerText=p.proyecto_id+' - '+p.nombre+' ('+p.estado+')';c.appendChild(d)})}
+async function createProject(){await fetch(API + '/projects',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({nombre:'Demo Project '+Date.now(),descripcion:'Demo',fecha_inicio:'2025-09-01',fecha_fin:'2025-11-15',estado:'in-progress'})});await loadProjects();loadTasks();loadAssets();loadJobs()}
+async function loadTasks(){const r=await fetch(API + '/projects/1/tasks');const arr=await r.json();const c=document.getElementById('tasks');c.innerHTML='';arr.forEach(t=>{let d=document.createElement('div');d.innerText=t.tarea_id+' - '+t.titulo+' ['+t.estado+']';c.appendChild(d)})}
+async function createTask(){await fetch(API + '/projects/1/tasks',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({titulo:'Demo Task '+Date.now(),descripcion:'...',usuario_id_asignado:2})});await loadTasks()}
+async function loadAssets(){const r=await fetch(API + '/assets');const arr=await r.json();const c=document.getElementById('assets');c.innerHTML='';arr.forEach(a=>{let d=document.createElement('div');d.innerText=a.asset_id+' - '+a.nombre+' ('+a.version+')';c.appendChild(d)})}
+async function createAsset(){await fetch(API + '/projects/1/assets',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({nombre:'Demo_asset_'+Date.now()+'.mb',version:'v1',uploader_id:2})});await loadAssets()}
+async function loadJobs(){const r=await fetch(API + '/renderjobs');const arr=await r.json();const c=document.getElementById('jobs');c.innerHTML='';arr.forEach(j=>{let d=document.createElement('div');d.innerText=j.job_id+' - asset:'+j.asset_id+' ['+j.estado+']';c.appendChild(d)})}
+async function createJob(){const assets=await (await fetch(API + '/assets')).json();const asset_id = assets.length?assets[0].asset_id:null;await fetch(API + '/renderjobs',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({asset_id:asset_id,tiempo_estimado:1200})});await loadJobs()}
+async function getReport(){const r=await fetch(API + '/reports/project_summary/1');const j=await r.json();document.getElementById('report').innerText=JSON.stringify(j,null,2)}
+window.onload=function(){loadProjects();loadTasks();loadAssets();loadJobs()}
+</script>
+</body>
+</html>
